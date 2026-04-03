@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>霊界通信端末 v3</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07091a;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:1.5rem 1rem 3rem;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif}
+#app{width:100%;max-width:580px}
+#r3p{background:#07091580;border:.5px solid rgba(180,196,255,.3);border-radius:14px;padding:1.6rem 1.2rem 1.4rem;position:relative;overflow:hidden}
+#r3bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:14px}
+.bgc{position:absolute;color:rgba(160,178,240,.09);animation:drift linear infinite}
+@keyframes drift{from{transform:translateY(110%);opacity:0}10%{opacity:1}90%{opacity:.4}to{transform:translateY(-120%);opacity:0}}
+.ttl{text-align:center;color:rgba(220,232,255,.88);font-size:13px;letter-spacing:.35em;margin-bottom:.25rem}
+.sub{text-align:center;color:rgba(170,186,235,.55);font-size:10px;letter-spacing:.2em;margin-bottom:.3rem}
+.sub2{text-align:center;color:rgba(150,168,220,.4);font-size:9px;letter-spacing:.15em;margin-bottom:1.5rem}
+.lbl{color:rgba(195,210,252,.7);font-size:11px;letter-spacing:.17em;display:block;text-align:center;margin-bottom:.32rem}
+.inp{width:100%;background:rgba(255,255,255,.06);border:.5px solid rgba(180,200,250,.3);border-radius:7px;padding:.62rem .88rem;color:rgba(230,238,255,.95);font-size:14px;text-align:center;font-family:inherit;outline:none;margin-bottom:.85rem;transition:border-color .3s}
+.inp:focus{border-color:rgba(190,210,255,.6)}
+.inp::placeholder{color:rgba(160,178,220,.38);font-size:11px}
+.inp-sm{font-size:12px;padding:.48rem .88rem;margin-bottom:.68rem}
+#sb{display:block;width:100%;background:rgba(100,120,200,.18);border:.5px solid rgba(160,180,240,.45);border-radius:7px;color:rgba(220,232,255,.9);font-size:13px;letter-spacing:.26em;padding:.76rem;cursor:pointer;font-family:inherit;transition:background .3s;margin-bottom:.5rem}
+#sb:hover{background:rgba(100,120,200,.3)}
+#sb:disabled{opacity:.38;cursor:not-allowed}
+#st{text-align:center;color:rgba(185,200,245,.6);font-size:11px;letter-spacing:.16em;min-height:1.3em;margin-top:.42rem}
+#an{position:absolute;inset:0;display:none;overflow:hidden;border-radius:14px;background:#07091599;z-index:10}
+.fly{position:absolute;pointer-events:none;animation:fa 1.5s ease-out forwards}
+@keyframes fa{0%{opacity:0;transform:translateY(14px) scale(.68)}30%{opacity:.95}85%{opacity:.6}100%{opacity:0;transform:translateY(-52px) scale(1.04)}}
+#pi{position:absolute;top:.9rem;left:0;right:0;text-align:center;color:rgba(200,215,255,.65);font-size:11px;letter-spacing:.24em}
+#pb{position:absolute;bottom:1.2rem;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.pd{width:7px;height:7px;border-radius:50%;background:rgba(160,178,230,.22);border:.5px solid rgba(160,178,230,.35);transition:background .4s}
+.pd.dn{background:rgba(190,208,255,.65)}
+.pd.ac{background:rgba(220,232,255,.92)}
+#rs{display:none}
+#wh{text-align:center;color:rgba(230,240,255,.88);font-size:15px;letter-spacing:.28em;margin-bottom:.2rem}
+#in2{text-align:center;color:rgba(195,210,252,.6);font-size:11px;letter-spacing:.13em;margin-bottom:.22rem}
+#at2{text-align:center;color:rgba(185,200,245,.48);font-size:10px;letter-spacing:.11em;margin-bottom:1.1rem}
+#tabs{display:flex;gap:5px;justify-content:center;margin-bottom:.85rem;flex-wrap:wrap}
+.tab{background:rgba(255,255,255,.05);border:.5px solid rgba(170,188,238,.25);border-radius:5px;padding:.27rem .62rem;color:rgba(185,200,245,.65);font-size:11px;letter-spacing:.12em;cursor:pointer;font-family:inherit;transition:all .2s}
+.tab.on{background:rgba(100,120,200,.22);border-color:rgba(190,210,252,.55);color:rgba(225,235,255,.92)}
+#tops{display:flex;gap:.85rem;justify-content:center;margin-bottom:.72rem}
+.tc{text-align:center}
+.tc-l{color:rgba(185,200,245,.55);font-size:9px;letter-spacing:.14em;margin-bottom:.13rem}
+.tc-c{font-size:24px;line-height:1}
+.tc-s{color:rgba(170,185,235,.42);font-size:9px;margin-top:.1rem}
+#zb{display:block;margin:0 auto .6rem;background:transparent;border:.5px solid rgba(170,188,238,.28);border-radius:5px;color:rgba(185,200,245,.58);font-size:10px;letter-spacing:.17em;padding:.27rem .88rem;cursor:pointer;font-family:inherit;transition:all .2s}
+#zb:hover{color:rgba(210,222,255,.78);border-color:rgba(190,210,255,.45)}
+#grd{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-bottom:.55rem}
+.cl{text-align:center;line-height:1.75;transition:all .35s;border-radius:3px}
+.cl.res{outline:.5px solid rgba(215,195,255,.55);outline-offset:-1px}
+.cl.rp{background:rgba(175,155,248,.13)}
+#zleg{display:none;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:.55rem}
+.zl{font-size:9px;color:rgba(185,200,245,.65);letter-spacing:.09em;padding:.13rem .42rem;border-radius:3px}
+#prs{margin-bottom:.7rem;display:none}
+.prs-t{color:rgba(185,200,245,.55);font-size:10px;letter-spacing:.17em;text-align:center;margin-bottom:.32rem}
+#plist{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.pi2{color:rgba(210,195,255,.85);font-size:15px;background:rgba(148,128,238,.13);border:.5px solid rgba(185,165,248,.35);border-radius:4px;padding:.13rem .48rem;letter-spacing:.1em}
+#frq{margin-bottom:.8rem}
+.fr{display:flex;gap:5px;align-items:center;margin-bottom:3px}
+.fc3{color:rgba(220,232,255,.82);font-size:14px;width:20px;text-align:center}
+.fb{height:5px;border-radius:3px;background:rgba(160,180,235,.45)}
+.fn{color:rgba(185,200,245,.55);font-size:10px;width:22px}
+#zs{margin-bottom:.82rem;display:none}
+.zs-t{color:rgba(185,200,245,.55);font-size:10px;letter-spacing:.17em;text-align:center;margin-bottom:.42rem}
+.zs-r{display:flex;gap:.48rem;align-items:baseline;margin-bottom:.26rem}
+.zs-z{color:rgba(200,215,252,.58);font-size:10px;letter-spacing:.11em;min-width:50px}
+.zs-c{color:rgba(225,235,255,.82);font-size:14px;letter-spacing:.11em}
+.zs-d{color:rgba(175,190,238,.42);font-size:9px;margin-left:.32rem}
+#cb{display:block;width:100%;background:rgba(80,130,80,.18);border:.5px solid rgba(140,210,140,.4);border-radius:7px;color:rgba(210,240,210,.9);font-size:12px;letter-spacing:.2em;padding:.76rem;cursor:pointer;font-family:inherit;transition:all .3s;margin-bottom:.4rem}
+#cb:hover{background:rgba(80,130,80,.3)}
+#cb.done{background:rgba(80,160,80,.25);border-color:rgba(130,220,130,.6);color:rgba(200,255,200,.95)}
+#ai-links{display:flex;gap:8px;margin-bottom:.55rem;flex-wrap:wrap}
+.ai-btn{flex:1;min-width:100px;background:rgba(255,255,255,.05);border:.5px solid rgba(180,196,240,.28);border-radius:6px;color:rgba(195,210,250,.72);font-size:10px;letter-spacing:.1em;padding:.5rem .3rem;cursor:pointer;font-family:inherit;transition:all .2s;text-align:center;text-decoration:none;display:block}
+.ai-btn:hover{background:rgba(255,255,255,.1);color:rgba(220,232,255,.9)}
+#copy-hint{text-align:center;color:rgba(150,190,150,.65);font-size:10px;letter-spacing:.13em;margin-bottom:.55rem;min-height:1.2em}
+#rst{display:none;margin:.75rem auto 0;background:transparent;border:.5px solid rgba(170,186,230,.25);border-radius:7px;color:rgba(185,200,245,.58);font-size:11px;letter-spacing:.19em;padding:.4rem 1.2rem;cursor:pointer;font-family:inherit}
+.note{text-align:center;color:rgba(170,185,235,.45);font-size:9px;letter-spacing:.09em;margin-bottom:.42rem}
+.how{margin-top:2rem;border-top:.5px solid rgba(150,168,220,.15);padding-top:1.5rem}
+.how-ttl{text-align:center;color:rgba(170,186,235,.55);font-size:11px;letter-spacing:.25em;margin-bottom:1rem}
+.how-step{display:flex;gap:.75rem;align-items:flex-start;margin-bottom:.85rem}
+.how-num{color:rgba(150,170,230,.5);font-size:18px;min-width:24px;line-height:1.2}
+.how-body{color:rgba(185,200,245,.6);font-size:11px;line-height:1.8;letter-spacing:.05em}
+.how-body b{color:rgba(210,222,252,.8);font-weight:500}
+.footer{text-align:center;color:rgba(130,148,200,.3);font-size:9px;letter-spacing:.15em;margin-top:2rem}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="r3p">
+  <div id="r3bg"></div>
+  <div id="an"><div id="pi"></div><div id="pb"></div></div>
+
+  <div id="sec">
+    <div class="ttl">霊　界　通　信　端　末　v3</div>
+    <div class="sub">5-PASS RESONANCE · ZONE MAP · PHONEME DETECTION</div>
+    <div class="sub2">― ランダムの中に宿る意志を読む ―</div>
+    <label class="lbl">通信を試みる方のお名前</label>
+    <input class="inp" id="nm" type="text" placeholder="例：田中 太郎" maxlength="20">
+    <label class="lbl">ふりがな（任意）</label>
+    <input class="inp inp-sm" id="fu" type="text" placeholder="例：たなか たろう" maxlength="30">
+    <label class="lbl">属性・特徴（職業・趣味・関係性など）</label>
+    <input class="inp inp-sm" id="at" type="text" placeholder="例：作曲家・音楽好き・父" maxlength="60">
+    <label class="lbl">想い・問いかけ（任意）</label>
+    <input class="inp inp-sm" id="it" type="text" placeholder="例：今どこにいますか" maxlength="50">
+    <button id="sb" onclick="go()">通　信　開　始　（5回　重　畳）</button>
+    <div id="st"></div>
+  </div>
+
+  <div id="rs">
+    <div id="wh"></div><div id="in2"></div><div id="at2"></div>
+    <div id="tabs"></div>
+    <div id="tops"></div>
+    <button id="zb" onclick="togZ()">位 置 の 意 味 を 表 示</button>
+    <div id="zleg"></div>
+    <div id="grd"></div>
+    <div class="note">枠付き紫＝共鳴文字（5回全出現）　薄紫背景＝隣接共鳴ペア</div>
+    <div id="prs"><div class="prs-t">隣 接 共 鳴 ペ ア</div><div id="plist"></div></div>
+    <div id="frq"></div>
+    <div id="zs"><div class="zs-t">位 置 別 注 目 文 字</div><div id="zslist"></div></div>
+    <button id="cb" onclick="copyAll()">　受 信 結 果 ＋ 読 み 解 き プ ロ ン プ ト を コ ピ ー　</button>
+    <div id="copy-hint">コピー後、下のボタンからAIを開いて貼り付けて送信するだけです</div>
+    <div id="ai-links">
+      <a class="ai-btn" href="https://claude.ai" target="_blank">Claude.ai で読み解く ↗</a>
+      <a class="ai-btn" href="https://gemini.google.com" target="_blank">Gemini で読み解く ↗</a>
+      <a class="ai-btn" href="https://chatgpt.com" target="_blank">ChatGPT で読み解く ↗</a>
+    </div>
+    <button id="rst" onclick="reset()">もう一度通信する</button>
+  </div>
+</div>
+
+<div class="how">
+  <div class="how-ttl">― 使 い 方 ―</div>
+  <div class="how-step"><div class="how-num">①</div><div class="how-body"><b>お名前・ふりがな</b>を入力してください。</div></div>
+  <div class="how-step"><div class="how-num">②</div><div class="how-body"><b>属性・特徴</b>に職業・趣味・あなたとの関係などを入力すると、読み解きの精度が上がります。</div></div>
+  <div class="how-step"><div class="how-num">③</div><div class="how-body"><b>想い・問いかけ</b>を入力し、「通信開始」を押すと5回の通信が行われます。</div></div>
+  <div class="how-step"><div class="how-num">④</div><div class="how-body">通信後、<b>「受信結果＋読み解きプロンプトをコピー」</b>を押してください。すべての情報が自動でコピーされます。</div></div>
+  <div class="how-step"><div class="how-num">⑤</div><div class="how-body"><b>Claude・Gemini・ChatGPT</b>のいずれかを開き、コピーしたテキストを貼り付けて送信するだけで、AIが読み解いてくれます。</div></div>
+</div>
+
+<div class="footer">霊界通信端末 v3 ― ランダムの中に宿る意志を、ともに読む</div>
+</div>
+
+<script>
+const H='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'.split('');
+const K='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン'.split('');
+const S=['。','、','！','？','…','・','～','「','」','―'];
+const ZD=[
+  {n:'核心',d:'最も強いメッセージ',idx:[27,28,35,36],c:'rgba(175,150,235,.22)'},
+  {n:'過去',d:'記憶・別れ',idx:[0,1,8,9],c:'rgba(130,158,220,.2)'},
+  {n:'未来',d:'願い・希望',idx:[6,7,14,15],c:'rgba(130,205,165,.2)'},
+  {n:'現世',d:'残した想い',idx:[48,49,56,57],c:'rgba(210,158,130,.2)'},
+  {n:'霊界',d:'今いる場所',idx:[54,55,62,63],c:'rgba(160,215,208,.2)'},
+  {n:'天',d:'高次の声',idx:[2,3,4,5],c:'rgba(155,178,230,.15)'},
+  {n:'地',d:'地への余韻',idx:[58,59,60,61],c:'rgba(200,178,140,.15)'},
+  {n:'始',d:'出発の声',idx:[16,24,32,40],c:'rgba(155,190,218,.12)'},
+  {n:'結',d:'到達・締め',idx:[23,31,39,47],c:'rgba(190,168,218,.12)'},
+];
+ZD.forEach(z=>z.set=new Set(z.idx));
+function gz(i){for(const z of ZD)if(z.set.has(i))return z;return null;}
+let passes=[],res=new Set(),apairs=[],pv=4,zOn=false,sN='',sA='',sI='';
+function h2k(c){const cd=c.charCodeAt(0);return(cd>=0x3041&&cd<=0x3096)?String.fromCharCode(cd+0x60):c;}
+function buildPool(fc,ac){
+  const bs=new Set([...fc,...fc.map(h2k),...ac,...ac.map(h2k)]);
+  const pool=[];
+  H.forEach(c=>{const b=bs.has(c)?6:0;for(let i=0;i<5+b;i++)pool.push(c);});
+  K.forEach(c=>{const b=bs.has(c)?4:0;for(let i=0;i<2+b;i++)pool.push(c);});
+  S.forEach(c=>pool.push(c));
+  return pool;
+}
+function gen(pool){return Array.from({length:64},()=>pool[Math.floor(Math.random()*pool.length)]);}
+function calcRes(ps){const sets=ps.map(p=>new Set(p));const r=new Set();for(const c of sets[0])if(sets.every(s=>s.has(c)))r.add(c);return r;}
+function findPairs(ch,r){
+  const pairs=[];
+  for(let i=0;i<64;i++){
+    if(!r.has(ch[i]))continue;
+    if(i%8<7&&r.has(ch[i+1])&&Math.floor(i/8)===Math.floor((i+1)/8))pairs.push({pos:[i,i+1],ch:[ch[i],ch[i+1]],d:'h'});
+    if(i+8<64&&r.has(ch[i+8]))pairs.push({pos:[i,i+8],ch:[ch[i],ch[i+8]],d:'v'});
+  }
+  return pairs;
+}
+function mkBg(){
+  const bg=document.getElementById('r3bg');bg.innerHTML='';
+  for(let i=0;i<20;i++){
+    const el=document.createElement('div');el.className='bgc';
+    el.textContent=H[Math.floor(Math.random()*46)];
+    el.style.left=(Math.random()*92+4)+'%';
+    el.style.animationDuration=(9+Math.random()*14)+'s';
+    el.style.animationDelay=(Math.random()*16)+'s';
+    el.style.fontSize=(10+Math.random()*7)+'px';
+    bg.appendChild(el);
+  }
+}
+mkBg();
+async function animPass(pn,ch){
+  return new Promise(res2=>{
+    const stage=document.getElementById('an');stage.style.display='block';
+    document.getElementById('pi').textContent='第 '+pn+' 回 通 信 中';
+    const dots=document.getElementById('pb');
+    for(let d=0;d<5;d++){const dot=dots.children[d];dot.className='pd'+(d<pn-1?' dn':d===pn-1?' ac':'');}
+    let i=0;
+    const iv=setInterval(()=>{
+      if(i>=36){clearInterval(iv);setTimeout(res2,260);return;}
+      const el=document.createElement('div');el.className='fly';
+      const c=ch[Math.floor(Math.random()*64)];el.textContent=c;
+      el.style.left=(Math.random()*85+5)+'%';el.style.top=(Math.random()*70+10)+'%';
+      el.style.fontSize=(14+Math.random()*16)+'px';
+      const ik=K.includes(c),is=S.includes(c);
+      el.style.color=`rgba(${ik?215:is?255:200},${ik?205:is?220:218},${ik?255:is?180:255},${.6+Math.random()*.4})`;
+      el.style.animationDelay=(Math.random()*.45)+'s';
+      stage.appendChild(el);setTimeout(()=>el.remove(),1950);i++;
+    },55);
+  });
+}
+async function go(){
+  const name=document.getElementById('nm').value.trim();
+  if(!name){document.getElementById('st').textContent='お名前をご記入ください';return;}
+  sN=name;sA=document.getElementById('at').value.trim();sI=document.getElementById('it').value.trim();
+  const furi=document.getElementById('fu').value.trim();
+  const fc=furi.replace(/\s/g,'').split('').filter(c=>H.includes(c)||K.includes(c));
+  const ac=sA.replace(/\s/g,'').split('').filter(c=>H.includes(c)||K.includes(c));
+  document.getElementById('sb').disabled=true;
+  document.getElementById('st').textContent='通信を開始します...';
+  const dotsEl=document.getElementById('pb');dotsEl.innerHTML='';
+  for(let d=0;d<5;d++){const dot=document.createElement('div');dot.className='pd';dotsEl.appendChild(dot);}
+  const pool=buildPool(fc,ac);passes=[];
+  for(let p=1;p<=5;p++){
+    const ch=gen(pool);await animPass(p,ch);passes.push(ch);
+    document.getElementById('st').textContent='第'+p+'回受信完了';
+    await new Promise(r=>setTimeout(r,260));
+  }
+  res=calcRes(passes);apairs=findPairs(passes[4],res);
+  document.getElementById('an').style.display='none';
+  document.getElementById('sec').style.display='none';
+  pv=4;zOn=false;showResult();
+}
+function showResult(){
+  document.getElementById('rs').style.display='block';
+  document.getElementById('wh').textContent=sN+'　さんより';
+  document.getElementById('in2').textContent=sI?'「 '+sI+' 」':'';
+  document.getElementById('at2').textContent=sA?'[ '+sA+' ]':'';
+  const tabs=document.getElementById('tabs');tabs.innerHTML='';
+  for(let i=0;i<5;i++){
+    const t=document.createElement('button');t.className='tab'+(i===4?' on':'');
+    t.textContent='第'+(i+1)+'回';const x=i;t.onclick=()=>showP(x);tabs.appendChild(t);
+  }
+  const to=document.createElement('button');to.className='tab';to.textContent='重畳';to.onclick=showOv;tabs.appendChild(to);
+  showTops();showP(4);
+  document.getElementById('rst').style.display='block';
+}
+function showTops(){
+  const tops=document.getElementById('tops');tops.innerHTML='';
+  const freq={};passes.flat().forEach(c=>{freq[c]=(freq[c]||0)+1;});
+  const items=[{l:'第一声',c:passes[0][0],s:'第1回・最初の文字',col:'rgba(230,215,255,.92)'},{l:'余　韻',c:passes[4][63],s:'第5回・最後の文字',col:'rgba(215,230,255,.92)'}];
+  if(res.size>0){const top=[...res].sort((a,b)=>(freq[b]||0)-(freq[a]||0))[0];items.push({l:'最共鳴',c:top,s:'5回全出現・最高頻度',col:'rgba(225,210,255,.98)'});}
+  items.forEach(({l,c,s,col})=>{const div=document.createElement('div');div.className='tc';div.innerHTML=`<div class="tc-l">${l}</div><div class="tc-c" style="color:${col}">${c}</div><div class="tc-s">${s}</div>`;tops.appendChild(div);});
+}
+function showP(idx){pv=idx;document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i===idx));renderGrid(passes[idx]);renderFreq(passes[idx]);renderPairs(passes[idx]);renderZS(passes[idx]);}
+function showOv(){document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i===5));renderGrid(passes[4]);}
+function renderGrid(ch){
+  const freq={};ch.forEach(c=>{freq[c]=(freq[c]||0)+1;});
+  const maxF=Math.max(...Object.values(freq));
+  const pset=new Set();apairs.forEach(p=>p.pos.forEach(i=>pset.add(i)));
+  const grd=document.getElementById('grd');grd.innerHTML='';
+  ch.forEach((c,i)=>{
+    const f=freq[c]||1,ratio=f/maxF,size=Math.round(11+ratio*13),op=0.58+ratio*0.42;
+    const ik=K.includes(c),is=S.includes(c);
+    let col;if(is)col=`rgba(255,232,170,${op})`;else if(ik)col=`rgba(215,205,255,${op})`;else col=`rgba(220,232,255,${op})`;
+    const cell=document.createElement('div');
+    cell.className='cl'+(res.has(c)?' res':'')+(pset.has(i)?' rp':'');
+    cell.textContent=c;cell.style.fontSize=size+'px';cell.style.color=col;
+    if(i<8)cell.style.borderBottom='.5px solid rgba(200,215,255,.3)';
+    if(i%8===7)cell.style.borderRight='.5px solid rgba(200,190,255,.25)';
+    if(zOn){const z=gz(i);if(z)cell.style.background=z.c;}
+    const z2=gz(i);cell.title=`「${c}」${f}回${res.has(c)?'　共鳴':''}${z2?'　['+z2.n+': '+z2.d+']':''}`;
+    grd.appendChild(cell);
+  });
+  const zleg=document.getElementById('zleg');
+  if(!zOn){zleg.style.display='none';return;}
+  zleg.style.display='flex';zleg.innerHTML='';
+  ZD.forEach(z=>{const el=document.createElement('div');el.className='zl';el.style.background=z.c;el.textContent=z.n+'：'+z.d;zleg.appendChild(el);});
+}
+function renderFreq(ch){
+  const freq={};ch.forEach(c=>{freq[c]=(freq[c]||0)+1;});
+  const top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxF=top[0][1];
+  const el=document.getElementById('frq');
+  el.innerHTML='<div style="color:rgba(185,200,245,.6);font-size:10px;letter-spacing:.16em;text-align:center;margin-bottom:.38rem">頻 度 上 位</div>';
+  top.forEach(([c,n])=>{const row=document.createElement('div');row.className='fr';row.innerHTML=`<div class="fc3">${c}</div><div class="fb" style="width:${Math.round(n/maxF*150)}px"></div><div class="fn">${n}</div>`;el.appendChild(row);});
+}
+function renderPairs(ch){
+  const prs=document.getElementById('prs');const list=document.getElementById('plist');list.innerHTML='';
+  const cur=findPairs(ch,res);if(cur.length===0){prs.style.display='none';return;}
+  prs.style.display='block';const seen=new Set();
+  cur.forEach(p=>{const key=p.ch.join('');if(seen.has(key))return;seen.add(key);const el=document.createElement('div');el.className='pi2';el.textContent=p.ch.join('')+(p.d==='v'?'↕':'');list.appendChild(el);});
+}
+function renderZS(ch){
+  const zs=document.getElementById('zs');const zsl=document.getElementById('zslist');zsl.innerHTML='';let any=false;
+  ZD.forEach(z=>{const zc=z.idx.map(i=>ch[i]).filter(Boolean);const notable=zc.filter(c=>res.has(c));if(notable.length===0)return;any=true;const row=document.createElement('div');row.className='zs-r';row.innerHTML=`<div class="zs-z">${z.n}</div><div class="zs-c">${notable.join('　')}</div><div class="zs-d">${z.d}</div>`;zsl.appendChild(row);});
+  zs.style.display=any?'block':'none';
+}
+function togZ(){zOn=!zOn;document.getElementById('zb').textContent=zOn?'位 置 の 意 味 を 隠 す':'位 置 の 意 味 を 表 示';renderGrid(passes[pv]);}
+function buildPrompt(){
+  const ch=passes[pv];
+  const freq={};ch.forEach(c=>{freq[c]=(freq[c]||0)+1;});
+  const topStr=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([c,n])=>`「${c}」${n}回`).join('、');
+  const resStr=[...res].join('　')||'（なし）';
+  const pairStr=apairs.length?apairs.map(p=>p.ch.join('')+(p.d==='v'?'(縦)':'(横)')).join('、'):'なし';
+  const grids=passes.map((p,i)=>{let g='【第'+(i+1)+'回】\n';for(let r=0;r<8;r++)g+=p.slice(r*8,(r+1)*8).join(' ')+'\n';return g;}).join('\n');
+  const zstr=ZD.map(z=>{const zc=z.idx.map(i=>ch[i]).filter(Boolean);return z.n+'（'+z.d+'）: '+zc.join('');}).join('\n');
+  return `霊界通信v3の受信結果を読み解いてください。\n\n【通信対象】${sN}さん${sA?'\n【属性・特徴】'+sA:''}${sI?'\n【想い・問いかけ】'+sI:''}\n\n【5回重畳グリッド（8×8）】\n${grids}\n【第一声】${passes[0][0]}（第1回・最初の文字）\n【余　韻】${passes[4][63]}（第5回・最後の文字）\n\n【5回すべてに現れた共鳴文字】\n${resStr}\n\n【隣接共鳴ペア】\n${pairStr}\n\n【第${pv+1}回出現頻度上位】\n${topStr}\n\n【位置別注目文字（第${pv+1}回）】\n${zstr}\n\nこの通信結果から以下を読み解いてください：\n①連続する文字・隣接共鳴ペアから読み取れる言葉やフレーズ\n②共鳴文字の象徴的・音韻的意味\n③第一声「${passes[0][0]}」と余韻「${passes[4][63]}」が示すもの\n④位置の意味（核心・四隅・天地）に現れた共鳴文字が示す文脈\n⑤5回の通信の流れと変化\n⑥${sN}さんからの可能性のあるメッセージ${sA?'（'+sA+'という背景を踏まえて）':''}\n\n詩的・霊的・象徴的に、温かく読み解いてください。`;
+}
+async function copyAll(){
+  const text=buildPrompt();
+  const btn=document.getElementById('cb');
+  const hint=document.getElementById('copy-hint');
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch(e){
+    const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+  }
+  btn.textContent='　コ ピ ー 完 了 ✓　';btn.classList.add('done');
+  hint.textContent='上のボタンからAIを開いて、貼り付けて送信するだけです';
+  setTimeout(()=>{btn.textContent='　受 信 結 果 ＋ 読 み 解 き プ ロ ン プ ト を コ ピ ー　';btn.classList.remove('done');},3000);
+}
+function reset(){
+  passes=[];res=new Set();apairs=[];pv=4;zOn=false;sN='';sA='';sI='';
+  document.getElementById('sec').style.display='block';document.getElementById('rs').style.display='none';
+  document.getElementById('rst').style.display='none';document.getElementById('sb').disabled=false;
+  ['nm','fu','at','it'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('st').textContent='';
+  document.getElementById('copy-hint').textContent='コピー後、下のボタンからAIを開いて貼り付けて送信するだけです';
+  mkBg();
+}
+</script>
+</body>
+</html>
